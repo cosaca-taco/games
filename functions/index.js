@@ -36,7 +36,7 @@ boxは画像内でその料理・食品が占める矩形領域を、画像の�
 
     const msg = await anthropic.messages.create({
       model: "claude-opus-4-8",
-      max_tokens: 1000,
+      max_tokens: 2048,
       messages: [
         {
           role: "user",
@@ -59,8 +59,9 @@ boxは画像内でその料理・食品が占める矩形領域を、画像の�
     });
 
     const replyText = msg.content[0].text;
-    const cleanJson = replyText.replace(/```json|```/g, "").trim();
-    const resultJson = JSON.parse(cleanJson);
+    const jsonMatch = replyText.match(/\{[\s\S]*\}/);
+    if (!jsonMatch) throw new Error("JSONが見つかりません: " + replyText.substring(0, 200));
+    const resultJson = JSON.parse(jsonMatch[0]);
 
     return res.json(resultJson);
 
